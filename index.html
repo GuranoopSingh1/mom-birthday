@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Kamalraj Kaur 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4a843;
+    --gold-light: #f0cc7a;
+    --gold-pale: #fdf3dc;
+    --rose: #e8a0a0;
+    --rose-deep: #c26a6a;
+    --rose-pale: #fdf0f0;
+    --cream: #fff8f0;
+    --dark: #0a0608;
+    --dark-mid: #1a0f14;
+    --glow-gold: 0 0 20px rgba(212,168,67,0.6), 0 0 60px rgba(212,168,67,0.3);
+    --glow-rose: 0 0 20px rgba(232,160,160,0.6), 0 0 60px rgba(232,160,160,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── CANVAS FOR PARTICLES ── */
+  #particleCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCENE WRAPPER ── */
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── SCENE 1: WELCOME ── */
+  #scene-welcome {
+    background: radial-gradient(ellipse at center, #1a0f14 0%, #0a0608 70%);
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .welcome-line {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .welcome-line.visible { opacity: 1; transform: translateY(0); }
+
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: rgba(240,204,122,0.75);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.2rem;
+  }
+  .sub-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+    color: var(--rose);
+    letter-spacing: 0.15em;
+    margin-bottom: 2.5rem;
+  }
+  .hero-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #f0cc7a, #d4a843, #f0cc7a, #fff8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(212,168,67,0.5));
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    margin-bottom: 3rem;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-glow {
+    display: inline-block;
+    padding: 0.9rem 2.8rem;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.75rem, 2vw, 0.9rem);
+    letter-spacing: 0.2em;
+    color: var(--dark);
+    background: linear-gradient(135deg, #f0cc7a, #d4a843);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: var(--glow-gold), 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease forwards;
+    animation-delay: 0.3s;
+  }
+  .btn-glow:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 0 40px rgba(212,168,67,0.8), 0 0 80px rgba(212,168,67,0.4), 0 6px 30px rgba(0,0,0,0.5);
+  }
+  .btn-rose {
+    background: linear-gradient(135deg, #f0a0a0, #c26a6a);
+    box-shadow: var(--glow-rose), 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .btn-rose:hover {
+    box-shadow: 0 0 40px rgba(232,160,160,0.8), 0 0 80px rgba(232,160,160,0.4);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCENE 2: CAKE ── */
+  #scene-cake {
+    background: radial-gradient(ellipse at center, #1e0d18 0%, #0a0608 65%);
+    overflow: hidden;
+  }
+
+  .cake-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Candles number area */
+  .candle-row {
+    display: flex;
+    gap: clamp(6px, 2vw, 14px);
+    margin-bottom: 2px;
+    position: relative;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .candle-row.visible { opacity: 1; }
+
+  .candle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .flame {
+    width: clamp(8px, 2vw, 12px);
+    height: clamp(16px, 3vw, 22px);
+    background: radial-gradient(ellipse at 50% 80%, #fff700 0%, #ffaa00 40%, rgba(255,60,0,0.6) 80%, transparent 100%);
+    border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+    filter: blur(1px);
+    animation: flicker 0.8s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .flame.out { opacity: 0; transform: scaleY(0); }
+
+  @keyframes flicker {
+    0%   { transform: scaleX(1) scaleY(1) rotate(-2deg); filter: blur(1px) brightness(1); }
+    25%  { transform: scaleX(0.9) scaleY(1.08) rotate(1deg); }
+    50%  { transform: scaleX(1.05) scaleY(0.95) rotate(-1deg); filter: blur(1.5px) brightness(1.1); }
+    75%  { transform: scaleX(0.95) scaleY(1.05) rotate(2deg); }
+    100% { transform: scaleX(1) scaleY(1) rotate(-1deg); filter: blur(0.8px) brightness(0.95); }
+  }
+
+  .candle-body {
+    width: clamp(7px, 1.8vw, 11px);
+    height: clamp(28px, 5vw, 40px);
+    border-radius: 3px 3px 2px 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .candle-body::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    bottom: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+  }
+  .candle-wick {
+    width: 2px;
+    height: clamp(4px, 1vw, 6px);
+    background: #333;
+    margin-bottom: 0;
+  }
+
+  /* Cake layers */
+  .cake-top-layer, .cake-mid-layer, .cake-base-layer {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cake-top-layer {
+    width: clamp(100px, 22vw, 160px);
+    height: clamp(45px, 9vw, 65px);
+    background: linear-gradient(180deg, #f9e4d4 0%, #f0c8a8 50%, #d9a87a 100%);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 -3px 8px rgba(0,0,0,0.15);
+    opacity: 0;
+    transform: translateY(-30px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    margin-bottom: -2px;
+  }
+  .cake-mid-layer {
+    width: clamp(140px, 30vw, 210px);
+    height: clamp(55px, 11vw, 75px);
+    background: linear-gradient(180deg, #f4d0d0 0%, #e8a8a8 50%, #c97878 100%);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 -3px 8px rgba(0,0,0,0.15);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.7s ease 0.4s, transform 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.4s;
+    margin-bottom: -2px;
+  }
+  .cake-base-layer {
+    width: clamp(180px, 38vw, 270px);
+    height: clamp(65px, 13vw, 90px);
+    background: linear-gradient(180deg, #f9e4d4 0%, #f0c8a8 50%, #d9a87a 100%);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset 0 -3px 8px rgba(0,0,0,0.15);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease 0.8s, transform 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.8s;
+  }
+
+  .cake-top-layer.assemble { opacity: 1; transform: translateY(0); }
+  .cake-mid-layer.assemble { opacity: 1; transform: translateY(0); }
+  .cake-base-layer.assemble { opacity: 1; transform: translateY(0); }
+
+  /* Frosting drips */
+  .frosting {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 14px;
+    background: white;
+    border-radius: 12px 12px 0 0;
+  }
+  .frosting::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 0; right: 0;
+    height: 14px;
+    background: radial-gradient(circle at 10% 0%, white 6px, transparent 6px),
+                radial-gradient(circle at 25% 0%, white 5px, transparent 5px),
+                radial-gradient(circle at 40% 0%, white 7px, transparent 7px),
+                radial-gradient(circle at 55% 0%, white 5px, transparent 5px),
+                radial-gradient(circle at 70% 0%, white 6px, transparent 6px),
+                radial-gradient(circle at 85% 0%, white 5px, transparent 5px),
+                radial-gradient(circle at 95% 0%, white 4px, transparent 4px);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  /* Age number display */
+  .age-number {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #f0cc7a, #d4a843);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 12px rgba(212,168,67,0.7));
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    letter-spacing: 0.3em;
+  }
+  .age-number.visible { opacity: 1; }
+
+  .cake-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+    color: rgba(240,204,122,0.7);
+    letter-spacing: 0.2em;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.3s;
+  }
+  .cake-title.visible { opacity: 1; }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    z-index: 100;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── SLIDE SECTIONS ── */
+  #scene-slides {
+    background: linear-gradient(160deg, #0f0810 0%, #1a0d18 50%, #0a0608 100%);
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 8vw, 6rem);
+    position: relative;
+    text-align: center;
+    border-bottom: 1px solid rgba(212,168,67,0.1);
+  }
+
+  .slide-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: rgba(212,168,67,0.3);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.5em;
+  }
+
+  .slide-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    font-weight: 600;
+    background: linear-gradient(135deg, #f0cc7a, #d4a843, #f9e4d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(212,168,67,0.4));
+    margin-bottom: 2rem;
+    line-height: 1.3;
+  }
+
+  .slide-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 3vw, 1.55rem);
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(255,248,240,0.85);
+    max-width: 650px;
+    font-style: italic;
+  }
+
+  .slide-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2rem auto;
+  }
+
+  /* Photo frame */
+  .photo-frame-wrap {
+    margin: 2.5rem 0;
+    position: relative;
+    display: inline-block;
+  }
+  .photo-frame {
+    width: clamp(130px, 30vw, 200px);
+    height: clamp(130px, 30vw, 200px);
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: linear-gradient(var(--dark-mid), var(--dark-mid)) padding-box,
+                linear-gradient(135deg, #f0cc7a, #e8a0a0, #f0cc7a) border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 40px rgba(212,168,67,0.3), 0 0 80px rgba(212,168,67,0.15);
+    animation: rotateBorder 6s linear infinite;
+  }
+  @keyframes rotateBorder {
+    0%   { box-shadow: 0 0 40px rgba(212,168,67,0.3), 0 0 80px rgba(212,168,67,0.15); }
+    50%  { box-shadow: 0 0 50px rgba(232,160,160,0.4), 0 0 90px rgba(232,160,160,0.2); }
+    100% { box-shadow: 0 0 40px rgba(212,168,67,0.3), 0 0 80px rgba(212,168,67,0.15); }
+  }
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: none;
+  }
+  .photo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(240,204,122,0.5);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    padding: 1rem;
+    text-align: center;
+  }
+  .photo-placeholder svg { opacity: 0.4; }
+  .photo-upload-input { display: none; }
+
+  /* Slide 4 ending */
+  .ending-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 5.5vw, 3.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #f0cc7a, #d4a843, #f0cc7a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(212,168,67,0.6));
+    margin-bottom: 1.5rem;
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(212,168,67,0.4)); }
+    50%       { filter: drop-shadow(0 0 50px rgba(212,168,67,0.8)); }
+  }
+
+  .ending-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    font-style: italic;
+    color: rgba(232,160,160,0.85);
+    max-width: 550px;
+    line-height: 1.9;
+  }
+
+  /* Back button */
+  .back-btn {
+    position: fixed;
+    top: 1.2rem;
+    left: 1.2rem;
+    z-index: 200;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(212,168,67,0.3);
+    color: rgba(240,204,122,0.7);
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.25s ease;
+    display: none;
+  }
+  .back-btn:hover {
+    background: rgba(212,168,67,0.15);
+    color: var(--gold-light);
+    border-color: var(--gold);
+  }
+  .back-btn.visible { display: block; }
+
+  /* Scroll hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgba(212,168,67,0.45);
+    font-family: 'Lato', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    animation: bobDown 2s ease-in-out infinite;
+  }
+  @keyframes bobDown {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    animation: floatHeart linear forwards;
+  }
+  @keyframes floatHeart {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-100vh) scale(1) rotate(20deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .slide { padding: 3rem 1.5rem; }
+    .hero-name { font-size: clamp(1.6rem, 9vw, 2.5rem); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<!-- Back Button -->
+<button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
+
+<!-- ══════════════════════════════
+     SCENE 1: WELCOME
+══════════════════════════════ -->
+<section class="scene active" id="scene-welcome">
+  <p class="tagline welcome-line" id="wl1">Celebrating Someone Very Special...</p>
+  <p class="sub-tagline welcome-line" id="wl2">My Wonderful Mom</p>
+  <h1 class="hero-name welcome-line" id="wl3">Kamalraj Kaur</h1>
+  <button class="btn-glow" id="startBtn" onclick="startCelebration()" style="display:none;">✦ Start the Celebration ✦</button>
+</section>
+
+<!-- ══════════════════════════════
+     SCENE 2: CAKE
+══════════════════════════════ -->
+<section class="scene" id="scene-cake">
+  <p class="cake-title" id="cakeTitle">Wishing You a Magical Day</p>
+  <div class="age-number" id="ageNum">✦ 52 ✦</div>
+
+  <div class="cake-container">
+    <!-- Candles -->
+    <div class="candle-row" id="candleRow"></div>
+
+    <!-- Cake Layers -->
+    <div class="cake-top-layer" id="cakeTop">
+      <div class="frosting"></div>
+    </div>
+    <div class="cake-mid-layer" id="cakeMid">
+      <div class="frosting"></div>
+    </div>
+    <div class="cake-base-layer" id="cakeBase">
+      <div class="frosting"></div>
+    </div>
+  </div>
+
+  <button class="btn-glow btn-rose" id="blowBtn" onclick="blowCandles()" style="display:none;">🌬 Blow the Candles</button>
+</section>
+
+<!-- ══════════════════════════════
+     SCENE 3: SLIDES
+══════════════════════════════ -->
+<section class="scene" id="scene-slides">
+
+  <!-- Slide 1 -->
+  <div class="slide">
+    <div class="slide-ornament">✦ ✦ ✦</div>
+    <h2 class="slide-title">Happy 52nd Birthday Mom ❤️</h2>
+    <div class="slide-divider"></div>
+    <p class="slide-text">"You fill our home with love, warmth, and happiness every single day."</p>
+    <div class="scroll-hint">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      SCROLL
+    </div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide">
+    <div class="slide-ornament">✦</div>
+    <h2 class="slide-title">With All My Heart</h2>
+    <div class="slide-divider"></div>
+    <p class="slide-text">
+      "You are the strongest and most caring person in my life.<br><br>
+      Thank you for every sacrifice, every smile, and every hug."
+    </p>
+  </div>
+
+  <!-- Slide 3 – Photo + Personal -->
+  <div class="slide">
+    <h2 class="slide-title">To My Lovely Bubu</h2>
+    <div class="photo-frame-wrap">
+      <div class="photo-frame" id="photoFrame" onclick="document.getElementById('photoUpload').click()">
+        <img id="photoImg" src="" alt="Kamalraj Kaur">
+        <div class="photo-placeholder" id="photoPlaceholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Tap to add<br>Mom's photo
+        </div>
+      </div>
+      <input type="file" id="photoUpload" class="photo-upload-input" accept="image/*" onchange="loadPhoto(event)">
+    </div>
+    <div class="slide-divider"></div>
+    <p class="slide-text">
+      "You are not just my mother,<br>
+      you are my biggest supporter,<br>
+      my guide,<br>
+      and my safe place."
+    </p>
+  </div>
+
+  <!-- Slide 4 – Ending -->
+  <div class="slide" id="endingSlide">
+    <div class="slide-ornament">✦ ✦ ✦</div>
+    <p class="ending-name">Happy Birthday<br>Kamalraj Kaur!</p>
+    <div class="slide-divider"></div>
+    <p class="ending-sub">
+      "Wishing you a year full of happiness,<br>health, and beautiful memories."
+    </p>
+    <div style="margin-top:3rem;">
+      <button class="btn-glow" onclick="triggerEndingConfetti()">🎊 Celebrate Again!</button>
+    </div>
+  </div>
+
+</section>
+
+<script>
+// ══════════════════════════════
+// PARTICLE CANVAS
+// ══════════════════════════════
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function makeParticle() {
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.8 + 0.4,
+    alpha: Math.random() * 0.6 + 0.1,
+    dx: (Math.random() - 0.5) * 0.25,
+    dy: -(Math.random() * 0.3 + 0.05),
+    pulse: Math.random() * Math.PI * 2,
+    color: Math.random() < 0.5 ? '#d4a843' : '#e8a0a0'
+  };
+}
+
+for (let i = 0; i < 140; i++) particles.push(makeParticle());
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.pulse += 0.02;
+    const a = p.alpha * (0.7 + 0.3 * Math.sin(p.pulse));
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + Math.round(a * 255).toString(16).padStart(2, '0');
+    ctx.fill();
+    p.x += p.dx;
+    p.y += p.dy;
+    if (p.y < -5)  p.y = H + 5;
+    if (p.x < -5)  p.x = W + 5;
+    if (p.x > W+5) p.x = -5;
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ══════════════════════════════
+// FLOATING HEARTS
+// ══════════════════════════════
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  const hearts = ['♥', '♡', '❤', '💕'];
+  h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+  const size = Math.random() * 18 + 10;
+  h.style.cssText = `
+    left:${Math.random()*100}%;
+    bottom:-30px;
+    font-size:${size}px;
+    color:rgba(232,160,160,${Math.random()*0.4+0.1});
+    animation-duration:${Math.random()*8+7}s;
+    animation-delay:${Math.random()*4}s;
+  `;
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 16000);
+}
+setInterval(spawnHeart, 2200);
+
+// ══════════════════════════════
+// WELCOME SCENE ANIMATION
+// ══════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('wl1').classList.add('visible'), 600);
+  setTimeout(() => document.getElementById('wl2').classList.add('visible'), 2200);
+  setTimeout(() => document.getElementById('wl3').classList.add('visible'), 3600);
+  setTimeout(() => {
+    const b = document.getElementById('startBtn');
+    b.style.display = 'inline-block';
+    b.style.animationDelay = '0s';
+  }, 5200);
+});
+
+// ══════════════════════════════
+// SCENE MANAGEMENT
+// ══════════════════════════════
+let currentScene = 'welcome';
+
+function showScene(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById('scene-' + id).classList.add('active');
+  currentScene = id;
+  const backBtn = document.getElementById('backBtn');
+  backBtn.classList.toggle('visible', id !== 'welcome');
+}
+
+function goBack() {
+  if (currentScene === 'cake')   showScene('welcome');
+  if (currentScene === 'slides') showScene('cake');
+}
+
+// ══════════════════════════════
+// START → CAKE SCENE
+// ══════════════════════════════
+function startCelebration() {
+  showScene('cake');
+  assembleCake();
+}
+
+function assembleCake() {
+  // Build candles
+  buildCandles();
+
+  // Animate layers
+  setTimeout(() => document.getElementById('cakeBase').classList.add('assemble'), 300);
+  setTimeout(() => document.getElementById('cakeMid').classList.add('assemble'), 800);
+  setTimeout(() => document.getElementById('cakeTop').classList.add('assemble'), 1300);
+
+  // Show candles + info
+  setTimeout(() => {
+    document.getElementById('candleRow').classList.add('visible');
+    document.getElementById('ageNum').classList.add('visible');
+    document.getElementById('cakeTitle').classList.add('visible');
+  }, 1900);
+
+  // Show blow button
+  setTimeout(() => {
+    const b = document.getElementById('blowBtn');
+    b.style.display = 'inline-block';
+    b.style.animation = 'fadeInUp 0.8s ease forwards';
+  }, 2600);
+}
+
+function buildCandles() {
+  const row = document.getElementById('candleRow');
+  row.innerHTML = '';
+  const colors = [
+    ['#f0c8a8','#e8a877'],
+    ['#f4d0d0','#e8a0a0'],
+    ['#d4e8d0','#a8c8a0'],
+    ['#c8d4f0','#a0b4e8'],
+    ['#f0d4f0','#d0a8d0'],
+  ];
+  const count = 7; // 5 to represent "52" candles
+  for (let i = 0; i < count; i++) {
+    const c = colors[i % colors.length];
+    const candle = document.createElement('div');
+    candle.className = 'candle';
+    candle.innerHTML = `
+      <div class="flame" id="flame-${i}"></div>
+      <div class="candle-wick"></div>
+      <div class="candle-body" style="background:linear-gradient(180deg,${c[0]},${c[1]});"></div>
+    `;
+    row.appendChild(candle);
+  }
+}
+
+// ══════════════════════════════
+// BLOW CANDLES
+// ══════════════════════════════
+function blowCandles() {
+  document.getElementById('blowBtn').style.display = 'none';
+  const flames = document.querySelectorAll('.flame');
+  flames.forEach((f, i) => {
+    setTimeout(() => f.classList.add('out'), i * 120);
+  });
+  setTimeout(() => {
+    launchConfetti(120);
+    setTimeout(() => showScene('slides'), 1200);
+  }, 700);
+}
+
+// ══════════════════════════════
+// CONFETTI
+// ══════════════════════════════
+function launchConfetti(count) {
+  const colors = ['#f0cc7a','#d4a843','#e8a0a0','#c26a6a','#fff8f0','#a0c8d4','#d0a8f0'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size = Math.random() * 8 + 6;
+    const shape = Math.random() < 0.5 ? '50%' : '2px';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${size}px;
+      height:${size * (Math.random()*0.6+0.7)}px;
+      background:${color};
+      border-radius:${shape};
+      animation-duration:${Math.random()*2+2.5}s;
+      animation-delay:${Math.random()*0.8}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+function triggerEndingConfetti() {
+  launchConfetti(180);
+}
+
+// ══════════════════════════════
+// PHOTO UPLOAD
+// ══════════════════════════════
+function loadPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('photoImg');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById('photoPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// Periodic confetti bursts on ending slide
+let endingInterval = null;
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      endingInterval = setInterval(() => launchConfetti(30), 3500);
+    } else {
+      clearInterval(endingInterval);
+    }
+  });
+}, { threshold: 0.5 });
+observer.observe(document.getElementById('endingSlide'));
+</script>
+</body>
+</html>
